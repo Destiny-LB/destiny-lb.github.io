@@ -4,7 +4,7 @@
     <div class="card-body">
       <h2 class="card-title">{{ _post.title }}</h2>
       <div class="card-text post-content">
-        <p>{{ _post.content | strip_html | normalize_whitespace | truncate: 200 }}</p>
+        <p>{{ _post.content | markdownify | strip_html | normalize_whitespace | truncate: 200 }}</p>
       </div>
       <div class="post-meta">
         <div class="meta-left">

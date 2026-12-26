@@ -45,6 +45,7 @@
 
   window.addEventListener('scroll', function () {
     var y = window.pageYOffset;
+    doc.classList.toggle('is-scrolled', y > 10);
     if (y > 80) {
       if (backToTop) backToTop.hidden = false;
       if (y > lastY + 4 && !body.classList.contains('searching')) {
@@ -233,6 +234,7 @@
   var lightboxCaption = $('#lightbox-caption');
 
   document.querySelectorAll('.post-content img').forEach(function (img) {
+    if (img.closest('a')) return;
     img.addEventListener('click', function () {
       if (!lightbox || !lightboxImg) return;
       lightboxImg.src = img.currentSrc || img.src;

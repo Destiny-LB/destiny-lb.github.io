@@ -48,14 +48,17 @@
   <h2 class="related-title">相关文章</h2>
   <div class="card-deck">
     {%- for i in _picked -%}
-    {%- assign _p = site.posts[i | plus: 0] -%}
+    {%- assign _idx = i | plus: 0 -%}
+    {%- for _cand in site.posts -%}
+      {%- if forloop.index0 == _idx -%}{%- assign _p = _cand -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
     <article class="card related-card">
       <a class="card-link" href="{{ _p.url | relative_url }}">
         <div class="card-body">
           <time class="small" datetime="{{ _p.date | date_to_xmlschema }}">{{ _p.date | date: '%Y/%m/%d' }}</time>
           <h3 class="card-title">{{ _p.title }}</h3>
           <div class="card-text small text-muted">
-            <p>{{ _p.content | strip_html | normalize_whitespace | truncate: 120 }}</p>
+            <p>{{ _p.content | markdownify | strip_html | normalize_whitespace | truncate: 120 }}</p>
           </div>
         </div>
       </a>
