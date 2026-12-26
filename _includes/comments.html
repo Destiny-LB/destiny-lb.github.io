@@ -1,5 +1,16 @@
-<!--  The comments switcher -->
-{% if page.comments and site.comments.active %}
-  {% capture path %}comments/{{ site.comments.active }}.html{% endcapture %}
-  {% include {{ path }} %}
-{% endif %}
+{%- if page.comments and site.comments.provider == 'valine' -%}
+<section id="comments" class="comments">
+  <div id="vcomments"></div>
+  <script src="https://cdn.jsdelivr.net/npm/valine@1.5.1/dist/Valine.min.js"></script>
+  <script>
+    new Valine({
+      el: '#vcomments',
+      appId: '{{ site.comments.valine.appId }}',
+      appKey: '{{ site.comments.valine.appKey }}',
+      placeholder: '评论...',
+      avatar: 'wavatar',
+      meta: ['nick', '', '']
+    });
+  </script>
+</section>
+{%- endif -%}

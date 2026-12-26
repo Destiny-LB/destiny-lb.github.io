@@ -1,0 +1,15 @@
+<aside id="panel" class="panel">
+  {%- if page.layout == 'post' and site.toc and page.toc -%}
+  <div id="toc-wrapper" class="panel-block toc-wrapper" hidden>
+    <div class="panel-heading">文章内容</div>
+    <nav id="toc" class="toc" aria-label="文章目录"></nav>
+  </div>
+  {%- endif -%}
+
+  <div id="access-tags" class="panel-block">
+    <div class="panel-heading">热门标签</div>
+    <div class="tag-list">
+      {% include trending-tags.html %}
+    </div>
+  </div>
+</aside>

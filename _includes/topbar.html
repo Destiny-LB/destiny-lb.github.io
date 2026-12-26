@@ -1,70 +1,28 @@
-<!--
-  The Top Bar
--->
+<header id="topbar" class="topbar">
+  <div class="topbar-inner">
+    <button id="sidebar-trigger" class="icon-btn sidebar-trigger" type="button" aria-label="打开导航菜单">
+      {% include icon.html name="bars" %}
+    </button>
 
-<div id="topbar-wrapper">
-  <div id="topbar" class="container d-flex align-items-center justify-content-between h-100 pl-3 pr-3 pl-md-4 pr-md-4">
-    <span id="breadcrumb">
-
-    {% assign paths = page.url | split: '/' %}
-
-    {% if paths.size == 0 or page.layout == 'home' %}
-      <!-- index page -->
-      <span>{{ site.data.locales[site.lang].tabs.home | capitalize }}</span>
-
-    {% else %}
-
-      {% for item in paths %}
-
-        {% if forloop.first %}
-          <span>
-            <a href="{{ '/' | relative_url }}">
-              {{ site.data.locales[site.lang].tabs.home | capitalize }}
-            </a>
-          </span>
-
-        {% elsif forloop.last %}
-
-          {% if page.collection == 'tabs' %}
-            <span>{{ site.data.locales[site.lang].tabs[item] | default: page.title }}</span>
-          {% else %}
-            <span>{{ page.title }}</span>
-          {% endif %}
-
-        {% elsif page.layout == 'category' or page.layout == 'tag' %}
-          <span>
-            <a href="{{ item | relative_url }}">
-              {{ site.data.locales[site.lang].tabs[item] | default: page.title }}
-            </a>
-          </span>
-        {% endif %}
-
-      {% endfor %}
-
-    {% endif %}
-
-    </span><!-- endof #breadcrumb -->
-
-    <i id="sidebar-trigger" class="fas fa-bars fa-fw"></i>
-
-    <div id="topbar-title">
-      {% if page.layout == 'home' %}
-        {{- site.data.locales[site.lang].title | default: site.title -}}
-      {% elsif page.collection == 'tabs' or page.layout == 'page' %}
-        {%- capture tab_key -%}{{ page.url | split: '/' }}{%- endcapture -%}
-        {{- site.data.locales[site.lang].tabs[tab_key] | default: page.title -}}
+    <nav id="breadcrumb" class="breadcrumb" aria-label="面包屑">
+      {% if page.url == '/' %}
+        <span>{{ include.crumb }}</span>
       {% else %}
-        {{- site.data.locales[site.lang].layout[page.layout] | default: page.layout | capitalize -}}
+        <span><a href="{{ '/' | relative_url }}">{{ site.data.tabs.home | default: '首页' }}</a></span>
+        <span>{{ include.crumb }}</span>
       {% endif %}
+    </nav>
+
+    <div id="topbar-title" class="topbar-title">{{ include.label }}</div>
+
+    <button id="search-trigger" class="icon-btn search-trigger" type="button" aria-label="搜索">
+      {% include icon.html name="magnifying-glass" %}
+    </button>
+
+    <div id="search-wrapper" class="search-wrapper">
+      {% include icon.html name="magnifying-glass" %}
+      <input id="search-input" class="search-input" type="search" autocomplete="off" placeholder="搜索..." aria-label="搜索">
     </div>
-
-    <i id="search-trigger" class="fas fa-search fa-fw"></i>
-    <span id="search-wrapper" class="align-items-center">
-      <i class="fas fa-search fa-fw"></i>
-      <input class="form-control" id="search-input" type="search"
-        aria-label="search" autocomplete="off" placeholder="{{ site.data.locales[site.lang].search.hint | capitalize }}...">
-    </span>
-    <span id="search-cancel" >{{ site.data.locales[site.lang].search.cancel }}</span>
+    <button id="search-cancel" class="search-cancel" type="button">取消</button>
   </div>
-
-</div>
+</header>

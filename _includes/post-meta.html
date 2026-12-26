@@ -1,0 +1,30 @@
+{%- assign _words = content | strip_html | number_of_words: 'auto' -%}
+{%- assign _minutes = _words | divided_by: 180 -%}
+{%- unless _minutes > 0 -%}{%- assign _minutes = 1 -%}{%- endunless -%}
+
+<div class="post-meta text-muted">
+  <span>
+    发表于
+    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y/%m/%d' }}</time>
+  </span>
+  {%- if page.last_modified_at -%}
+  <span>
+    更新于
+    <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date: '%Y/%m/%d' }}</time>
+  </span>
+  {%- endif -%}
+
+  <div class="post-meta-row">
+    <span>
+      作者
+      <em>
+        {%- if page.author and site.data.authors[page.author] -%}
+        <a href="{{ site.data.authors[page.author].url }}" target="_blank" rel="noopener">{{ site.data.authors[page.author].name }}</a>
+        {%- else -%}
+        <a href="{{ site.social.links[0] }}" target="_blank" rel="noopener">{{ site.social.name }}</a>
+        {%- endif -%}
+      </em>
+    </span>
+    <span class="readtime" title="{{ _words }} 字"><em>{{ _minutes }} 分钟</em>阅读</span>
+  </div>
+</div>

@@ -1,42 +1,16 @@
-#  The contact options.
-#  Icons from <https://fontawesome.com/>
-
-- type: weibo
-  icon: "fab fa-weibo"
+# 侧栏底部的社交入口（图标名对应 _includes/icon.html）
+- name: weibo
+  icon: weibo
   url: https://weibo.com/n/Destiny-LB
 
-- type: tiktok
-  icon: "fab fa-tiktok"
+- name: douyin
+  icon: tiktok
   url: https://v.douyin.com/AvmNk7J
 
-- type: xiaohongshu
-  icon: "fab fa-redhat"
+- name: xiaohongshu
+  icon: redhat
   url: https://www.xiaohongshu.com/user/profile/6306d9d900000000120010e0
 
-- type: github
-  icon: "fab fa-github"
+- name: github
+  icon: github
   url: https://github.com/Destiny-LB
-
-# - type: twitter
-#   icon: "fab fa-twitter"
-#   url:  ''
-
-# - type: email
-#   icon: "fas fa-envelope"
-#   noblank: true # open link in current tab
-
-# - type: rss
-#   icon: "fas fa-rss"
-#   noblank: true
-#
-# - type: mastodon
-#   icon: 'fab fa-mastodon'   # icons powered by <https://fontawesome.com/>
-#   url:  ''                  # Fill with your Mastodon account page, rel="me" will be applied for verification
-#
-# - type: linkedin
-#   icon: 'fab fa-linkedin'   # icons powered by <https://fontawesome.com/>
-#   url:  ''                  # Fill with your Linkedin homepage
-#
-# - type: stack-overflow
-#   icon: 'fab fa-stack-overflow'
-#   url:  ''                  # Fill with your stackoverflow homepage

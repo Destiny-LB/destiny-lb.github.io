@@ -1,31 +1,14 @@
-#  Sharing options at the bottom of the post.
-#  Icons from <https://fontawesome.com/>
-
+# 文章底部的分享按钮
+# link 为空字符串时只显示图标、不可点击；否则把 TITLE / URL 替换成文章标题与地址
 platforms:
-  - type: QQ
-    icon: "fab fa-qq"
+  - name: QQ
+    icon: qq
     link: ""
 
-  - type: Weixin
-    icon: "fab fa-weixin"
+  - name: Weixin
+    icon: weixin
     link: ""
 
-  - type: Weibo
-    icon: "fab fa-weibo"
+  - name: Weibo
+    icon: weibo
     link: "http://service.weibo.com/share/share.php?url=URL&title=TITLE"
-
-  # - type: Twitter
-  #   icon: "fab fa-twitter"
-  #   link: "https://twitter.com/intent/tweet?text=TITLE&url=URL"
-
-  # - type: Facebook
-  #   icon: "fab fa-facebook-square"
-  #   link: "https://www.facebook.com/sharer/sharer.php?title=TITLE&u=URL"
-
-  # - type: Telegram
-  #   icon: "fab fa-telegram"
-  #   link: "https://t.me/share/url?url=URL&text=TITLE"
-
-  # - type: Linkedin
-  #   icon: "fab fa-linkedin"
-  #   link: "https://www.linkedin.com/sharing/share-offsite/?url=URL"

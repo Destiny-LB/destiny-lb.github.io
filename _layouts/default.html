@@ -1,71 +1,68 @@
----
-layout: compress
-# Default layout
----
-
 <!DOCTYPE html>
+<html lang="{{ site.lang | default: 'zh-CN' }}" data-topbar-visible="true">
+{% include head.html %}
+{%- comment -%}
+  计算当前页在顶栏与面包屑里显示的名字：
+  page_label = 顶栏标题（文章 / 分类 / 标签 / 归档 / 关于 …）
+  page_crumb = 面包屑第二段（文章与分类页显示具体名称）
+{%- endcomment -%}
+{%- assign page_label = page.title -%}
+{%- assign page_crumb = page.title -%}
+{%- case page.layout -%}
+{%- when 'post' -%}
+  {%- assign page_label = '文章' -%}
+{%- when 'categories' -%}
+  {%- assign page_label = '分类' -%}
+  {%- assign page_crumb = page_label -%}
+{%- when 'category' -%}
+  {%- assign page_label = '分类' -%}
+{%- when 'tags' -%}
+  {%- assign page_label = '标签' -%}
+  {%- assign page_crumb = page_label -%}
+{%- when 'tag' -%}
+  {%- assign page_label = '标签' -%}
+{%- when 'archives' -%}
+  {%- assign page_label = '归档' -%}
+  {%- assign page_crumb = page_label -%}
+{%- when 'page' -%}
+  {%- assign _slug = page.slug | default: page.name | split: '.' | first -%}
+  {%- assign page_label = site.data.tabs[_slug] | default: page.title -%}
+  {%- assign page_crumb = page_label -%}
+{%- endcase -%}
+{%- if page.url == '/' -%}
+  {%- assign page_label = site.title -%}
+  {%- assign page_crumb = site.data.tabs.home | default: '首页' -%}
+{%- endif -%}
+<body data-search-url="{{ '/assets/js/data/search.json' | relative_url }}"{% if site.pwa.enabled %} data-sw-url="{{ '/sw.js' | relative_url }}"{% endif %}>
+  {% include sidebar.html %}
 
-{% include assets-origin.html %}
+  <div class="content-area">
+    {% include topbar.html label=page_label crumb=page_crumb %}
 
-{% capture prefer_mode %}
-  {% if site.theme_mode %}
-    data-mode="{{ site.theme_mode }}"
-  {% endif %}
-{% endcapture %}
-
-<!-- `site.alt_lang` can specify a language different from the UI -->
-<html lang="{{ site.alt_lang | default: site.lang }}"{{ prefer_mode }}>
-
-  {% include head.html %}
-
-  <body data-topbar-visible="true">
-
-    {% include sidebar.html %}
-
-    {% include topbar.html %}
-
-    <div id="main-wrapper" class="d-flex justify-content-center">
-      <div id="main" class="container pl-xl-4 pr-xl-4">
-        {{ content }}
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div id="core" class="core">
+          {{ content }}
+        </div>
+        {% include panel.html %}
       </div>
-
-      {% include search-results.html %}
-
-    </div> <!-- #main-wrapper -->
+    </main>
 
     {% include footer.html %}
+  </div>
 
-    {% if page.mermaid %}
-      {% include mermaid.html %}
-    {% endif %}
+  {% include search.html %}
 
-    <div id="mask"></div>
+  <div id="mask" class="mask" hidden></div>
 
-    <a id="back-to-top" href="#" aria-label="back-to-top" class="btn btn-lg btn-box-shadow" role="button">
-      <i class="fas fa-angle-up"></i>
-    </a>
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部" hidden>
+    {% include icon.html name="angle-up" %}
+  </button>
 
-    {% if site.pwa.enabled %}
-      <div id="notification" class="toast" role="alert" aria-live="assertive" aria-atomic="true"
-        data-animation="true" data-autohide="false">
-        <div class="toast-header">
-          <button type="button" class="ml-2 ml-auto close" data-dismiss="toast" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="toast-body text-center pt-0">
-          <p class="pl-2 pr-2 mb-3">{{ site.data.locales[site.lang].notification.update_found }}</p>
-          <button type="button" class="btn btn-primary" aria-label="Update">
-            {{ site.data.locales[site.lang].notification.update }}
-          </button>
-        </div>
-      </div>
-    {% endif %}
+  {% include notification.html %}
+  {% include lightbox.html %}
 
-    {% include search-loader.html %}
-
-    {% include js-selector.html %}
-
-  </body>
-
+  <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>
+  {% include analytics.html %}
+</body>
 </html>

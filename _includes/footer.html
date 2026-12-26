@@ -1,22 +1,10 @@
-<!-- The Footer -->
-
-<footer>
-  <div class="container pl-lg-4 pr-lg-4">
-    <div class="d-flex justify-content-between align-items-center text-muted ml-md-3 mr-md-3">
-      <div class="footer-left">
-        <p class="mb-0">
-          © 2023-{{ 'now' | date: "%Y" }}
-          <a href="{{ site.social.links[0] }}" target="_blank" rel="noopener">{{ site.social.name }}</a>
-        </p>
-      </div>
-
-      <div class="footer-right">
-        <p class="mb-0">
-          {{ site.data.locales[site.lang].meta
-            | default: 'Personal Website'
-          }}
-        </p>
-      </div>
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <p>© 2023-{{ 'now' | date: '%Y' }} <a href="{{ site.social.links[0] }}" target="_blank" rel="noopener">{{ site.social.name }}</a></p>
+    </div>
+    <div class="footer-right">
+      <p>个人网站</p>
     </div>
   </div>
 </footer>

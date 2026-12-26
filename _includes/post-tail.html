@@ -1,0 +1,26 @@
+<div class="post-tail-wrapper text-muted">
+  {%- if page.categories.size > 0 -%}
+  <div class="post-meta">
+    {% include icon.html name="folder-open" %}
+    {%- for c in page.categories -%}
+    {%- assign _slug_url = c | slugify | url_encode -%}
+    <a href="{{ '/categories/' | append: _slug_url | append: '/' | relative_url }}">{{ c }}</a>{% unless forloop.last %}, {% endunless %}
+    {%- endfor -%}
+  </div>
+  {%- endif -%}
+
+  {%- if page.tags.size > 0 -%}
+  <div class="post-tags">
+    {% include icon.html name="tags" %}
+    {%- for t in page.tags -%}
+    {%- assign _slug_url = t | slugify | url_encode -%}
+    <a class="post-tag" href="{{ '/tags/' | append: _slug_url | append: '/' | relative_url }}">{{ t }}</a>
+    {%- endfor -%}
+  </div>
+  {%- endif -%}
+
+  <div class="post-tail-bottom">
+    <div></div>
+    {% include post-share.html %}
+  </div>
+</div>

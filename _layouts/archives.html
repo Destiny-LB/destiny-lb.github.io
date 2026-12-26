@@ -1,34 +1,24 @@
 ---
-layout: page
-# The Archives of posts.
+layout: default
 ---
 
-{% assign df_strftime_m = site.data.locales[site.lang].df.archives.strftime | default: '/ %m' %}
-{% assign df_dayjs_m = site.data.locales[site.lang].df.archives.dayjs | default: '/ MM' %}
-
-<div id="archives" class="pl-xl-3">
-
-{% for post in site.posts %}
-  {% capture cur_year %}{{ post.date | date: "%Y" }}{% endcapture %}
-
-  {% if cur_year != last_year %}
-    {% unless forloop.first %}</ul>{% endunless %}
-    <div class="year lead">{{ cur_year }}</div>
-    <ul class="list-unstyled">
-    {% assign last_year = cur_year %}
-  {% endif %}
-
-  <li>
-  {% assign ts = post.date | date: '%s' %}
-    <span class="date day" data-ts="{{ ts }}" data-df="DD">{{ post.date | date: "%d" }}</span>
-    <span class="date month small text-muted ml-1" data-ts="{{ ts }}" data-df="{{ df_dayjs_m }}">
-      {{ post.date | date: df_strftime_m }}
-    </span>
-    <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-  </li>
-
-  {% if forloop.last %}</ul>{% endif %}
-
-{% endfor %}
-
+<div class="archives-page">
+  <h1 class="page-title">{{ site.data.tabs.archives | default: '归档' }}</h1>
+  <div id="archives" class="archives">
+    {%- assign _year = '' -%}
+    {%- for post in site.posts -%}
+      {%- assign _y = post.date | date: '%Y' -%}
+      {%- if _y != _year -%}
+        {%- if _year != '' -%}</ul>{%- endif -%}
+        <div class="year">{{ _y }}</div>
+        <ul class="archive-list">
+        {%- assign _year = _y -%}
+      {%- endif -%}
+      <li>
+        <span class="date">{{ post.date | date: '%m-%d' }}</span>
+        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      </li>
+    {%- endfor -%}
+    {%- if _year != '' -%}</ul>{%- endif -%}
+  </div>
 </div>

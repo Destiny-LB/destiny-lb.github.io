@@ -1,23 +1,16 @@
 ---
-layout: page
-# All the Tags of posts.
+layout: default
 ---
 
-<div id="tags" class="d-flex flex-wrap ml-xl-2 mr-xl-2">
-
-  {% assign tags = "" | split: "" %}
-  {% for t in site.tags %}
-    {% assign tags = tags | push: t[0] %}
-  {% endfor %}
-
-  {% assign sorted_tags = tags | sort_natural %}
-
-  {% for t in sorted_tags %}
-    <div>
-      <a class="tag" href="{{ t | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url }}">
-        {{ t }}<span class="text-muted">{{ site.tags[t].size }}</span>
-      </a>
-    </div>
-  {% endfor %}
-
+<div class="tags-page">
+  <h1 class="page-title">{{ site.data.tabs.tags | default: '标签' }}</h1>
+  <div id="tags" class="tags">
+    {% for tag in site.tags %}
+    {%- assign _name = tag[0] -%}
+    {%- assign _slug_url = _name | slugify | url_encode -%}
+    <a class="tag" href="{{ '/tags/' | append: _slug_url | append: '/' | relative_url }}">
+      {{ _name }}<span class="tag-count">{{ tag[1].size }}</span>
+    </a>
+    {% endfor %}
+  </div>
 </div>

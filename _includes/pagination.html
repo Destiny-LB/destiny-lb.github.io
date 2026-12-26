@@ -1,0 +1,53 @@
+{%- if paginator.total_pages > 1 -%}
+<nav class="pagination-nav" aria-label="分页">
+  <ul class="pagination">
+    {%- if paginator.previous_page -%}
+    <li class="page-item">
+      <a class="page-link btn-box-shadow" href="{{ paginator.previous_page_path | relative_url }}" aria-label="上一页">
+        {% include icon.html name="angle-left" %}
+      </a>
+    </li>
+    {%- else -%}
+    <li class="page-item disabled">
+      <span class="page-link btn-box-shadow" aria-hidden="true">{% include icon.html name="angle-left" %}</span>
+    </li>
+    {%- endif -%}
+
+    {%- assign _total = paginator.total_pages -%}
+    {%- assign _cur = paginator.page -%}
+    {%- for p in (1.._total) -%}
+      {%- if p > _cur -%}
+        {%- assign _diff = p | minus: _cur -%}
+      {%- else -%}
+        {%- assign _diff = _cur | minus: p -%}
+      {%- endif -%}
+      {%- if p == 1 or p == _total or _diff <= 1 -%}
+        {%- if p == _cur -%}
+        <li class="page-item active"><span class="page-link btn-box-shadow page-index">{{ p }}</span></li>
+        {%- else -%}
+        {%- if p == 1 -%}
+          {%- assign _href = '/' | relative_url -%}
+        {%- else -%}
+          {%- assign _href = site.paginate_path | replace: ':num', p | relative_url -%}
+        {%- endif -%}
+        <li class="page-item"><a class="page-link btn-box-shadow page-index" href="{{ _href }}">{{ p }}</a></li>
+        {%- endif -%}
+      {%- elsif _diff == 2 -%}
+        <li class="page-item disabled"><span class="page-link btn-box-shadow">…</span></li>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if paginator.next_page -%}
+    <li class="page-item">
+      <a class="page-link btn-box-shadow" href="{{ paginator.next_page_path | relative_url }}" aria-label="下一页">
+        {% include icon.html name="angle-right" %}
+      </a>
+    </li>
+    {%- else -%}
+    <li class="page-item disabled">
+      <span class="page-link btn-box-shadow" aria-hidden="true">{% include icon.html name="angle-right" %}</span>
+    </li>
+    {%- endif -%}
+  </ul>
+</nav>
+{%- endif -%}

@@ -1,5 +1,5 @@
 ---
 layout: archives
-icon: fas fa-archive
+icon: box-archive
 order: 3
 ---

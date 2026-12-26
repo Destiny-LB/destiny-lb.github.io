@@ -1,0 +1,7 @@
+{%- assign _src = include.src -%}
+{%- if _src contains '://' -%}
+{{- _src -}}
+{%- else -%}
+  {%- assign _raw = site.img_cdn | append: '/' | append: _src -%}
+  {{- _raw | replace: '://', '___PROTO___' | replace: '//', '/' | replace: '___PROTO___', '://' -}}
+{%- endif -%}

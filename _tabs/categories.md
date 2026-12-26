@@ -1,5 +1,5 @@
 ---
 layout: categories
-icon: fas fa-stream
+icon: bars-staggered
 order: 1
 ---

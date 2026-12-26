@@ -1,102 +1,46 @@
-<!--
-  The Side Bar
--->
+<aside id="sidebar" class="sidebar">
+  <div class="profile">
+    <a class="avatar" href="{{ '/' | relative_url }}">
+      <img src="{% include img-url.html src=site.avatar %}" alt="avatar" onerror="this.style.display='none'">
+    </a>
+    <div class="site-title"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></div>
+    <div class="site-subtitle">{{ site.tagline }}</div>
+  </div>
 
-<div id="sidebar" class="d-flex flex-column align-items-end">
-  <div class="profile-wrapper text-center">
-    <div id="avatar">
-      <a href="{{ '/' | relative_url }}" class="mx-auto">
-        {% if site.avatar != empty and site.avatar %}
-          {% capture avatar_url %}
-            {% if site.avatar contains '://' %}
-              {{ site.avatar }}
-            {% elsif site.img_cdn != empty and site.img_cdn %}
-              {{ site.avatar | prepend: site.img_cdn }}
-            {% else %}
-              {{ site.avatar | relative_url }}
-            {% endif %}
-          {% endcapture %}
-          <img src="{{ avatar_url | strip }}" alt="avatar" onerror="this.style.display='none'">
-        {% endif %}
-      </a>
-    </div>
+  <nav class="nav" aria-label="主导航">
+    <ul>
+      <li class="nav-item{% if page.url == '/' %} active{% endif %}">
+        <a class="nav-link" href="{{ '/' | relative_url }}">
+          {% include icon.html name="house" %}
+          <span>{{ site.data.tabs.home | default: '首页' }}</span>
+        </a>
+      </li>
+      {%- for tab in site.tabs -%}
+      {%- assign _slug = tab.slug | default: tab.name | split: '.' | first -%}
+      {%- assign _active = false -%}
+      {%- if page.url == tab.url -%}{%- assign _active = true -%}
+      {%- elsif _slug == 'categories' and page.layout == 'category' -%}{%- assign _active = true -%}
+      {%- elsif _slug == 'tags' and page.layout == 'tag' -%}{%- assign _active = true -%}
+      {%- endif -%}
+      <li class="nav-item{% if _active %} active{% endif %}">
+        <a class="nav-link" href="{{ tab.url | relative_url }}">
+          {% include icon.html name=tab.icon %}
+          <span>{{ site.data.tabs[_slug] | default: tab.title | default: _slug }}</span>
+        </a>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </nav>
 
-    <div class="site-title">
-      <a href="{{ '/' | relative_url }}">{{ site.title }}</a>
-    </div>
-    <div class="site-subtitle font-italic">{{ site.tagline }}</div>
-
-  </div><!-- .profile-wrapper -->
-
-  <ul class="w-100">
-
-    <!-- home -->
-    <li class="nav-item{% if page.layout == 'home' %}{{ " active" }}{% endif %}">
-      <a href="{{ '/' | relative_url }}" class="nav-link">
-        <i class="fa-fw fas fa-home ml-xl-3 mr-xl-3 unloaded"></i>
-        <span>{{ site.data.locales[site.lang].tabs.home | upcase }}</span>
-      </a>
-    </li>
-    <!-- the real tabs -->
-    {% for tab in site.tabs %}
-    <li class="nav-item{% if tab.url == page.url %}{{ " active" }}{% endif %}">
-      <a href="{{ tab.url | relative_url }}" class="nav-link">
-        <i class="fa-fw {{ tab.icon }} ml-xl-3 mr-xl-3 unloaded"></i>
-        {% capture tab_name %}{{ tab.url | split: '/' }}{% endcapture %}
-
-        <span>{{ site.data.locales[site.lang].tabs.[tab_name] | default: tab.title | upcase }}</span>
-      </a>
-    </li> <!-- .nav-item -->
-    {% endfor %}
-
-  </ul> <!-- ul.nav.flex-column -->
-
-  <div class="sidebar-bottom mt-auto d-flex flex-wrap justify-content-center align-items-center">
-
-    {% unless site.theme_mode %}
-      <button class="mode-toggle btn" aria-label="Switch Mode">
-        <i class="fas fa-adjust"></i>
-      </button>
-
-      {% if site.data.contact.size > 0 %}
-        <span class="icon-border"></span>
-      {% endif %}
-    {% endunless %}
-
-    {% for entry in site.data.contact %}
-      {% case entry.type %}
-        {% when 'email' %}
-          {% assign email = site.social.email | split: '@' %}
-          {%- capture url -%}
-            javascript:location.href = 'mailto:' + ['{{ email[0] }}','{{ email[1] }}'].join('@')
-          {%- endcapture -%}
-        {% when 'rss' %}
-          {% assign url = '/feed.xml' | relative_url %}
-        {% else %}
-          {% assign url = entry.url %}
-      {% endcase %}
-
-      {% if url %}
-      <a href="{{ url }}" aria-label="{{ entry.type }}"
-        {% assign link_types = '' %}
-
-        {% unless entry.noblank %}
-          target="_blank"
-          {% assign link_types = 'noopener noreferrer' %}
-        {% endunless %}
-
-        {% if entry.type == 'mastodon' %}
-          {% assign link_types = link_types | append: ' me' | strip %}
-        {% endif %}
-
-        {% unless link_types == empty %}rel="{{ link_types }}"{% endunless %}>
-
-        <i class="{{ entry.icon }}"></i>
-      </a>
-      {% endif %}
-
-    {% endfor %}
-
-  </div> <!-- .sidebar-bottom -->
-
-</div><!-- #sidebar -->
+  <div class="sidebar-bottom">
+    <button class="mode-toggle" type="button" aria-label="切换深浅色模式">
+      {% include icon.html name="circle-half-stroke" %}
+    </button>
+    <span class="icon-border"></span>
+    {%- for c in site.data.contact -%}
+    <a class="contact-link" href="{{ c.url }}" aria-label="{{ c.name }}" target="_blank" rel="noopener noreferrer">
+      {% include icon.html name=c.icon %}
+    </a>
+    {%- endfor -%}
+  </div>
+</aside>

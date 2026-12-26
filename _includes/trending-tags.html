@@ -1,50 +1,32 @@
-{% comment %}
-  The trending tags list
-{% endcomment %}
+{%- comment -%}
+  热门标签：按文章数从多到少取前 10 个，同数量按名称自然序。
+{%- endcomment -%}
+{%- assign _names = '' | split: '' -%}
+{%- for t in site.tags -%}
+  {%- assign _names = _names | push: t[0] -%}
+{%- endfor -%}
+{%- assign _names = _names | sort_natural -%}
 
-{% assign MAX = 10 %}
+{%- assign _sizes = '' | split: '' -%}
+{%- for t in site.tags -%}
+  {%- assign _sizes = _sizes | push: t[1].size -%}
+{%- endfor -%}
+{%- assign _sizes = _sizes | sort | reverse | uniq -%}
 
-{% assign size_list = "" | split: "" %}
-{% assign tag_list = "" | split: "" %}
+{%- assign _picked = '' | split: '' -%}
+{%- for s in _sizes limit: 10 -%}
+  {%- for n in _names -%}
+    {%- assign _posts = site.tags[n] -%}
+    {%- if _posts.size == s -%}
+      {%- unless _picked contains n -%}
+        {%- assign _picked = _picked | push: n -%}
+        {%- break -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
 
-{% for tag in site.tags %}
-  {% assign size = tag | last | size %}
-  {% assign size_list = size_list | push: size %}
-
-  {% assign tag_str = tag | first | append: "::" | append: size %}
-  {% assign tag_list =  tag_list | push: tag_str %}
-{% endfor %}
-
-{% assign size_list = size_list | sort | reverse %}
-
-{% assign tag_list = tag_list | sort_natural %}
-
-{% assign trending_tags = "" | split: "" %}
-
-{% for size in size_list limit: MAX %}
-  {% for tag_str in tag_list %}
-    {% assign tag = tag_str | split: "::" %}
-    {% assign tag_name = tag | first %}
-    {% assign tag_size = tag | last | plus: 0 %}
-    {% if tag_size == size %}
-      {% unless trending_tags contains tag_name %}
-        {% assign trending_tags = trending_tags | push: tag_name %}
-        {% break %}
-      {% endunless %}
-    {% endif %}
-  {% endfor %}
-{% endfor %}
-
-{% if trending_tags.size > 0 %}
-  <div id="access-tags">
-    <div class="panel-heading">{{- site.data.locales[site.lang].panel.trending_tags -}}</div>
-    <div class="d-flex flex-wrap mt-3 mb-1 mr-3">
-
-    {% for tag_name in trending_tags %}
-      {% assign url = tag_name | slugify | url_encode | prepend: "/tags/" | append: "/" %}
-      <a class="post-tag" href="{{ url | relative_url }}">{{ tag_name }}</a>
-    {% endfor %}
-
-    </div>
-  </div>
-{% endif %}
+{%- for n in _picked -%}
+{% assign _slug_url = n | slugify | url_encode %}
+<a class="post-tag" href="{{ '/tags/' | append: _slug_url | append: '/' | relative_url }}">{{ n }}</a>
+{%- endfor -%}
