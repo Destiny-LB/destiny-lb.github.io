@@ -59,6 +59,8 @@ jobs:
         # Automatically uploads an artifact from the './_site' directory by default
         uses: actions/upload-artifact@v4
         with:
+          # deploy-pages 只会读取名为 github-pages 的产物，缺这个名字会导致部署 404
+          name: github-pages
           path: ./_site
   # Deployment job
   deploy:
