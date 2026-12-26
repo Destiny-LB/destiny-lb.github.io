@@ -56,11 +56,10 @@ jobs:
           JEKYLL_ENV: production
       
       - name: Upload artifact
-        # Automatically uploads an artifact from the './_site' directory by default
-        uses: actions/upload-artifact@v4
+        # 必须用 upload-pages-artifact（打包成 Pages 需要的 tar 产物，名称自动为 github-pages）
+        # 用 upload-artifact@v4 的 zip 产物会被 Pages 拒绝部署
+        uses: actions/upload-pages-artifact@v3
         with:
-          # deploy-pages 只会读取名为 github-pages 的产物，缺这个名字会导致部署 404
-          name: github-pages
           path: ./_site
   # Deployment job
   deploy:
