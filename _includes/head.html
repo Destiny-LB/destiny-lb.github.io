@@ -115,6 +115,7 @@
   {% endunless %}
 
   <!-- 百度统计：https://tongji.baidu.com/main/overview -->
+  {% if jekyll.environment == 'production' %}
   <script>
     var _hmt = _hmt || [];
     (function() {
@@ -124,4 +125,5 @@
       s.parentNode.insertBefore(hm, s);
     })();
   </script>
+  {% endif %}
 </head>
