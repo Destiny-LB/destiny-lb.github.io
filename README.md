@@ -33,6 +33,22 @@ bundle exec jekyll serve --livereload
 
 日常写文章只需要推送 Markdown 到 `master` 分支，GitHub Actions 会自动完成构建与上线。
 
+## 自动化验收
+
+`tests/smoke.py` 会在 GitHub Actions 构建后、正式部署前执行：
+
+- 检查关键页面、文章卡片、相关文章、搜索索引及 myCDN 原图。
+- 使用 Chromium 实测桌面搜索、深浅色切换、正文灯箱和手机端抽屉导航。
+- 检查手机端是否存在横向溢出。
+
+Pull Request 会运行同样的构建与测试，但不会部署；任一验收失败都会阻止 `master` 上线。
+
+本地构建后也可运行（需先安装 Playwright、Beautiful Soup 与 Chromium）：
+
+```powershell
+python tests/smoke.py --base-url http://127.0.0.1:4173 --site-dir _site
+```
+
 ## 第三方资源声明
 
 - 内联 SVG 图标路径来自 Font Awesome Free 6.2.1（CC BY 4.0）。

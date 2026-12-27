@@ -15,6 +15,9 @@ on:
       - README.md
       - LICENSE
       
+  pull_request:
+    branches: ["master"]
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -49,13 +52,39 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
       
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Build with Jekyll
         # Outputs to the './_site' directory by default
-        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
+        run: bundle exec jekyll build --strict_front_matter --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
+
+      - name: Install smoke test dependencies
+        run: |
+          python3 -m pip install --user playwright==1.51.0 beautifulsoup4==4.12.3
+          python3 -m playwright install --with-deps chromium
+
+      - name: Start preview server
+        run: |
+          python3 -m http.server 4173 --directory _site > /tmp/destinylb-preview.log 2>&1 &
+          echo $! > /tmp/destinylb-preview.pid
+
+      - name: Run smoke tests
+        run: python3 tests/smoke.py --base-url http://127.0.0.1:4173 --site-dir _site
+
+      - name: Stop preview server
+        if: always()
+        run: |
+          if [ -f /tmp/destinylb-preview.pid ]; then
+            kill "$(cat /tmp/destinylb-preview.pid)" || true
+          fi
       
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         # 必须用 upload-pages-artifact（打包成 Pages 需要的 tar 产物，名称自动为 github-pages）
         # 用 upload-artifact@v4 的 zip 产物会被 Pages 拒绝部署
         uses: actions/upload-pages-artifact@v3
@@ -63,6 +92,7 @@ jobs:
           path: ./_site
   # Deployment job
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
