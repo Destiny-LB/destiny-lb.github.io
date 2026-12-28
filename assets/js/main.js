@@ -93,8 +93,32 @@
       .catch(function () { searchLoading = false; });
   }
 
-  function escapeReg(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // 用文本节点和 <mark> 安全高亮，避免把文章内容作为 HTML 注入。
+  function appendHighlightedText(element, text, tokens) {
+    var lower = text.toLowerCase();
+    var cursor = 0;
+    while (cursor < text.length) {
+      var next = -1;
+      var matched = '';
+      tokens.forEach(function (token) {
+        var index = lower.indexOf(token, cursor);
+        if (index !== -1 && (next === -1 || index < next)) {
+          next = index;
+          matched = token;
+        }
+      });
+      if (next === -1) {
+        element.appendChild(document.createTextNode(text.slice(cursor)));
+        break;
+      }
+      if (next > cursor) {
+        element.appendChild(document.createTextNode(text.slice(cursor, next)));
+      }
+      var mark = document.createElement('mark');
+      mark.textContent = text.substr(next, matched.length);
+      element.appendChild(mark);
+      cursor = next + matched.length;
+    }
   }
 
   function runSearch() {
@@ -128,7 +152,7 @@
       var a = document.createElement('a');
       a.className = 'search-result-title';
       a.href = item.url;
-      a.textContent = item.title;
+      appendHighlightedText(a, item.title, tokens);
       card.appendChild(a);
 
       var meta = document.createElement('div');
@@ -150,7 +174,7 @@
       var text = item.content.substr(start, 160);
       if (start > 0) text = '…' + text;
       if (start + 160 < item.content.length) text += '…';
-      p.textContent = text;
+      appendHighlightedText(p, text, tokens);
       card.appendChild(p);
 
       searchResults.appendChild(card);

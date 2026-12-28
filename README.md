@@ -37,8 +37,8 @@ bundle exec jekyll serve --livereload
 
 `tests/smoke.py` 会在 GitHub Actions 构建后、正式部署前执行：
 
-- 检查关键页面、文章卡片、相关文章、搜索索引及 myCDN 原图。
-- 使用 Chromium 实测桌面搜索、深浅色切换、正文灯箱和手机端抽屉导航。
+- 检查关键页面、文章卡片、相关文章、搜索索引纯文本及 myCDN 原图。
+- 使用 Chromium 实测全部文章的标题检索、关键词高亮、搜索结果首屏可见性、深浅色切换、正文灯箱和手机端抽屉导航。
 - 检查手机端是否存在横向溢出。
 
 Pull Request 会运行同样的构建与测试，但不会部署；任一验收失败都会阻止 `master` 上线。

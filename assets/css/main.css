@@ -334,6 +334,7 @@ body.searching .topbar-title,
 body.searching .search-trigger { display: none; }
 body.searching .search-cancel { display: inline-block; }
 body.searching .search-wrapper { display: flex; flex: 1 1 auto; max-width: none; margin-left: 0; }
+body.searching .content-area { min-height: 0; }
 body.searching .main, body.searching .footer { display: none; }
 
 /* 文章卡片列表 */
@@ -562,6 +563,7 @@ a.share-icon:hover { transform: translateY(-1px); }
 .search-result-title { font-weight: 600; font-size: 1.15rem; color: var(--link-color); }
 .search-result-meta { font-size: 0.8rem; color: var(--text-muted-color); margin: 0.35rem 0 0.5rem; }
 .search-result-snippet { margin: 0; font-size: 0.92rem; line-height: 1.75; color: var(--text-color); }
+.search-result mark { padding: 0 0.12em; border-radius: 0.18em; background: rgba(var(--accent-rgb), 0.12); color: var(--heading-color); font-weight: 600; }
 .search-empty { color: var(--text-muted-color); text-align: center; padding: 2.5rem 0; }
 
 /* 分类 / 标签 / 归档 */

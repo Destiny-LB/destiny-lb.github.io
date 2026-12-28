@@ -106,6 +106,7 @@ def run_static_checks(site_dir: Path) -> None:
     previews = home.select("article.post-preview")
     check(previews, "首页没有文章卡片")
     markdown_image = re.compile(r"!\[[^\]]*\]\(")
+    markdown_link = re.compile(r"(?<!!)\[[^\]]+\]\([^)]+\)")
     for card in previews:
         title = card.select_one(".card-title")
         link = card.select_one("a.card-link[href]")
@@ -113,16 +114,25 @@ def run_static_checks(site_dir: Path) -> None:
         check(link is not None, f"首页文章卡片缺少链接: {title}")
         excerpt = card.select_one(".card-text")
         check(excerpt is not None, "首页文章卡片缺少摘要容器")
-        check(not markdown_image.search(excerpt.get_text()), "首页摘要泄露 Markdown 图片语法")
+        check(
+            not markdown_image.search(excerpt.get_text()) and not markdown_link.search(excerpt.get_text()),
+            "首页摘要泄露 Markdown 语法",
+        )
 
     search_path = site_dir / "assets/js/data/search.json"
     check(search_path.is_file(), "缺少搜索索引 search.json")
     search_data = json.loads(search_path.read_text(encoding="utf-8"))
     check(isinstance(search_data, list) and search_data, "搜索索引为空或不是数组")
     for index, item in enumerate(search_data):
-        for field in ("title", "url", "date", "categories", "tags", "content"):
+        for field in ("title", "url", "date", "categories", "tags", "snippet", "content"):
             check(field in item, f"搜索索引第 {index + 1} 项缺少字段 {field}")
         check(item["title"] and item["url"], f"搜索索引第 {index + 1} 项标题或 URL 为空")
+        for field in ("snippet", "content"):
+            text = item[field]
+            check(
+                not markdown_image.search(text) and not markdown_link.search(text),
+                f"搜索索引第 {index + 1} 项 {field} 泄露 Markdown 语法",
+            )
 
     post_pages = sorted((site_dir / "posts").glob("*/index.html"))
     check(post_pages, "未找到文章详情页")
@@ -148,8 +158,9 @@ def run_static_checks(site_dir: Path) -> None:
             check(related_link is not None, f"相关文章存在空链接: {path.parent.name}")
             check(related_excerpt is not None, f"相关文章缺少摘要: {path.parent.name}")
             check(
-                not markdown_image.search(related_excerpt.get_text()),
-                f"相关文章摘要泄露 Markdown 图片语法: {path.parent.name}",
+                not markdown_image.search(related_excerpt.get_text())
+                and not markdown_link.search(related_excerpt.get_text()),
+                f"相关文章摘要泄露 Markdown 语法: {path.parent.name}",
             )
         for image in soup.select(".post-content img[src]"):
             src = image["src"]
@@ -190,9 +201,27 @@ def run_browser_checks(base_url: str) -> None:
         )
         result_text = page.locator("#search-results").inner_text()
         check("赤壁赋" in result_text, "搜索“苏轼”未找到《赤壁赋》")
+        check(not re.search(r"!?\[[^\]]*\]\([^)]+\)", result_text), "搜索结果泄露 Markdown 语法")
+        check(page.locator("#search-results mark").count() > 0, "搜索结果没有关键词高亮")
+        first_result_top = page.locator("#search-results .search-result").first.evaluate(
+            "element => element.getBoundingClientRect().top"
+        )
+        check(first_result_top < 900, f"搜索结果未出现在首屏: top={first_result_top}")
+        search_items = page.evaluate(
+            "fetch(document.body.getAttribute('data-search-url') || '/assets/js/data/search.json')"
+            ".then(response => response.json())"
+        )
+        for item in search_items:
+            search_input.fill(item["title"])
+            page.wait_for_function(
+                "title => Array.from(document.querySelectorAll('#search-results .search-result-title'))"
+                ".some(link => link.textContent === title)",
+                arg=item["title"],
+                timeout=10_000,
+            )
+        print(f"[浏览器] 桌面搜索、摘要清理、关键词高亮及 {len(search_items)} 篇标题检索通过")
         search_input.press("Escape")
         check(page.locator("#search-result-wrapper").is_hidden(), "Escape 未关闭搜索面板")
-        print("[浏览器] 桌面搜索通过")
 
         page.locator(".mode-toggle").click()
         check(page.locator("html").get_attribute("data-mode") == "dark", "未切换到暗色模式")
