@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -200,10 +201,65 @@ def run_static_checks(site_dir: Path) -> None:
         f"搜索索引文章数不一致: 索引 {len(search_data)} 条，文章 {len(post_pages)} 篇",
     )
     cdn_images: set[str] = set()
+    post_canonicals: set[str] = set()
+    site_description = "Destiny-LB 的个人网站，记录诗词、古文、音乐与生活。"
     for path in post_pages:
         soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
         title = soup.select_one("article.post h1.page-title")
         check(title is not None and title.get_text(strip=True), f"文章标题为空: {path.parent.name}")
+
+        canonical = soup.find("link", rel="canonical")
+        check(canonical is not None, f"文章缺少 Canonical: {path.parent.name}")
+        canonical_url = canonical.get("href", "")
+        check(canonical_url.startswith("https://destiny-lb.top/posts/"), f"文章 Canonical 非绝对文章地址: {path.parent.name}")
+        post_canonicals.add(canonical_url)
+
+        description_tag = soup.find("meta", attrs={"name": "description"})
+        description = description_tag.get("content", "").strip() if description_tag else ""
+        check(description and description != site_description, f"文章仍使用全站通用摘要或摘要为空: {path.parent.name}")
+        check(not markdown_image.search(description) and not markdown_link.search(description), f"文章 SEO 摘要泄露 Markdown: {path.parent.name}")
+        og_description = soup.find("meta", property="og:description")
+        check(og_description is not None and og_description.get("content") == description, f"Open Graph 摘要与文章摘要不一致: {path.parent.name}")
+        og_image = soup.find("meta", property="og:image")
+        twitter_image = soup.find("meta", attrs={"name": "twitter:image"})
+        twitter_card = soup.find("meta", attrs={"name": "twitter:card"})
+        check(og_image is not None, f"文章缺少 og:image: {path.parent.name}")
+        share_image = og_image.get("content", "")
+        check(share_image.startswith("https://cdn.jsdelivr.net/gh/Destiny-LB/myCDN/"), f"分享图不是 myCDN 绝对地址: {path.parent.name}")
+        check(twitter_image is not None and twitter_image.get("content") == share_image, f"Twitter 分享图与 og:image 不一致: {path.parent.name}")
+        check(twitter_card is not None and twitter_card.get("content") == "summary_large_image", f"Twitter 未使用大图分享卡: {path.parent.name}")
+
+        structured_data = []
+        for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
+            structured_data.append(json.loads(script.get_text()))
+        blog_posting = next((item for item in structured_data if item.get("@type") == "BlogPosting"), None)
+        check(blog_posting is not None, f"文章缺少 BlogPosting JSON-LD: {path.parent.name}")
+        check(blog_posting.get("headline") == title.get_text(strip=True), f"BlogPosting 标题不一致: {path.parent.name}")
+        check(blog_posting.get("description") == description, f"BlogPosting 摘要与 meta 摘要不一致: {path.parent.name}")
+        check(blog_posting.get("datePublished"), f"BlogPosting 缺少发布日期: {path.parent.name}")
+        author = blog_posting.get("author")
+        author_name = author.get("name") if isinstance(author, dict) else author
+        check(author_name == "Destiny-LB", f"BlogPosting 缺少正确作者: {path.parent.name}")
+        json_image = blog_posting.get("image")
+        if isinstance(json_image, list):
+            json_image = json_image[0] if json_image else None
+        if isinstance(json_image, dict):
+            json_image = json_image.get("url")
+        check(json_image and iri_to_uri(json_image) == iri_to_uri(share_image), f"BlogPosting 图片与分享图不一致: {path.parent.name}")
+        main_entity = blog_posting.get("mainEntityOfPage", {})
+        check(main_entity.get("@id") == canonical_url, f"BlogPosting 主页面地址与 Canonical 不一致: {path.parent.name}")
+
+        post_image_urls: set[str] = set()
+        for image in soup.select(".post-content img[src]"):
+            src = image["src"]
+            if "cdn.jsdelivr.net/gh/Destiny-LB/myCDN" in src:
+                normalized = iri_to_uri(src)
+                cdn_images.add(normalized)
+                post_image_urls.add(normalized)
+                check(image.get("loading") == "lazy", f"正文图片未延迟加载: {src}")
+        check(iri_to_uri(share_image) in post_image_urls, f"分享图不是文章正文中的原图: {path.parent.name}")
+        cdn_images.add(iri_to_uri(share_image))
+
         related_cards = soup.select("article.related-card")
         check(related_cards, f"文章缺少相关文章: {path.parent.name}")
         for card in related_cards:
@@ -221,11 +277,31 @@ def run_static_checks(site_dir: Path) -> None:
                 and not markdown_link.search(related_excerpt.get_text()),
                 f"相关文章摘要泄露 Markdown 语法: {path.parent.name}",
             )
-        for image in soup.select(".post-content img[src]"):
-            src = image["src"]
-            if "cdn.jsdelivr.net/gh/Destiny-LB/myCDN" in src:
-                cdn_images.add(src)
-                check(image.get("loading") == "lazy", f"正文图片未延迟加载: {src}")
+
+    canonicals: dict[str, Path] = {}
+    for path in site_dir.rglob("*.html"):
+        soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+        canonical = soup.find("link", rel="canonical")
+        check(canonical is not None, f"页面缺少 Canonical: {path.relative_to(site_dir)}")
+        url = canonical.get("href", "")
+        check(url.startswith("https://destiny-lb.top/"), f"Canonical 不是本站绝对地址: {url}")
+        check(url not in canonicals, f"Canonical 重复: {url} ({canonicals.get(url)} 与 {path})")
+        canonicals[url] = path
+
+    sitemap_path = site_dir / "sitemap.xml"
+    check(sitemap_path.is_file(), "缺少 sitemap.xml")
+    sitemap = ET.parse(sitemap_path).getroot()
+    namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locations = [element.text for element in sitemap.findall("sm:url/sm:loc", namespace)]
+    check(len(locations) == len(set(locations)), "sitemap.xml 存在重复 URL")
+    for canonical_url in post_canonicals:
+        check(canonical_url in locations, f"sitemap.xml 缺少文章: {canonical_url}")
+    robots_path = site_dir / "robots.txt"
+    check(robots_path.is_file(), "缺少 robots.txt")
+    robots = robots_path.read_text(encoding="utf-8")
+    check("User-agent: *" in robots, "robots.txt 缺少通用 User-agent")
+    check("Sitemap: https://destiny-lb.top/sitemap.xml" in robots, "robots.txt 的 Sitemap 地址不正确")
+    check((site_dir / "feed.xml").is_file(), "缺少 feed.xml")
 
     check(cdn_images, "未发现 myCDN 正文原图，无法执行图片验收")
     for image_url in sorted(cdn_images):
@@ -233,6 +309,7 @@ def run_static_checks(site_dir: Path) -> None:
 
     print(f"[静态] {len(required_pages)} 个关键页面、{len(previews)} 张首页卡片通过")
     print(f"[静态] {len(search_data)} 条搜索索引、{len(post_pages)} 篇文章通过")
+    print(f"[静态] {len(canonicals)} 个 Canonical、sitemap、robots 及 {len(post_pages)} 篇 BlogPosting/分享图通过")
     print(f"[静态] {len(cdn_images)} 张 myCDN 原图可访问")
 
 
