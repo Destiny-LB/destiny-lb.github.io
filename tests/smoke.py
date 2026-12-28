@@ -76,6 +76,36 @@ def check_url(url: str, attempts: int = 3) -> None:
     raise AssertionError(f"CDN 图片不可访问: {url} ({last_error})")
 
 
+def color_channels(value: str) -> list[float]:
+    channels = [float(channel) for channel in re.findall(r"[\d.]+", value)[:3]]
+    check(len(channels) == 3, f"无法解析颜色: {value}")
+    return channels
+
+
+def contrast_ratio(foreground: str, background: str) -> float:
+    def luminance(color: str) -> float:
+        channels = [channel / 255 for channel in color_channels(color)]
+        linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    first, second = luminance(foreground), luminance(background)
+    lighter, darker = max(first, second), min(first, second)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def check_text_contrast(page, selectors: list[tuple[str, str]]) -> None:
+    for text_selector, background_selector in selectors:
+        colors = page.evaluate(
+            """([textSelector, backgroundSelector]) => ({
+              foreground: getComputedStyle(document.querySelector(textSelector)).color,
+              background: getComputedStyle(document.querySelector(backgroundSelector)).backgroundColor
+            })""",
+            [text_selector, background_selector],
+        )
+        ratio = contrast_ratio(colors["foreground"], colors["background"])
+        check(ratio >= 4.5, f"{text_selector} 文字对比度不足: {ratio:.2f}:1")
+
+
 def run_static_checks(site_dir: Path) -> None:
     from bs4 import BeautifulSoup
 
@@ -109,6 +139,27 @@ def run_static_checks(site_dir: Path) -> None:
             control = soup.find(id=control_id)
             check(control is not None, f"{relative} 缺少控件 #{control_id}")
             check(control.find("svg") is not None, f"{relative} 的 #{control_id} 没有 SVG 图标")
+        skip_link = soup.find(id="skip-link")
+        check(skip_link is not None and skip_link.get("href") == "#main", f"{relative} 缺少跳到正文链接")
+        check(soup.find(id="main", tabindex="-1") is not None, f"{relative} 正文区域不可接收跳转焦点")
+        sidebar_trigger = soup.find(id="sidebar-trigger")
+        check(
+            sidebar_trigger.get("aria-controls") == "sidebar"
+            and sidebar_trigger.get("aria-expanded") == "false",
+            f"{relative} 移动菜单缺少展开状态语义",
+        )
+        search_trigger = soup.find(id="search-trigger")
+        check(
+            search_trigger.get("aria-controls") == "search-result-wrapper"
+            and search_trigger.get("aria-expanded") == "false",
+            f"{relative} 搜索按钮缺少展开状态语义",
+        )
+        check(soup.find(id="search-status", role="status") is not None, f"{relative} 缺少搜索状态播报")
+        lightbox = soup.find(id="lightbox", role="dialog")
+        check(
+            lightbox is not None and lightbox.get("aria-modal") == "true",
+            f"{relative} 灯箱缺少模态对话框语义",
+        )
 
     home = BeautifulSoup((site_dir / "index.html").read_text(encoding="utf-8"), "html.parser")
     previews = home.select("article.post-preview")
@@ -199,6 +250,14 @@ def run_browser_checks(base_url: str) -> None:
         page.goto(f"{base_url}/", wait_until="domcontentloaded", timeout=45_000)
         page.wait_for_selector("#post-list")
         check(page.locator("article.post-preview").count() > 0, "浏览器首页没有文章")
+
+        page.keyboard.press("Tab")
+        check(page.evaluate("document.activeElement.id") == "skip-link", "首个 Tab 未聚焦跳到正文链接")
+        page.keyboard.press("Enter")
+        check(page.evaluate("document.activeElement.id") == "main", "跳到正文后焦点未进入 main")
+        check_text_contrast(page, [("body", "body"), (".site-subtitle", "#sidebar"), (".footer", "body")])
+        print("[浏览器] 跳转到正文与浅色文字对比度通过")
+
         light_colors = page.evaluate(
             """['body', '#sidebar', '.search-wrapper'].map(selector => {
               const value = getComputedStyle(document.querySelector(selector)).backgroundColor;
@@ -236,6 +295,17 @@ def run_browser_checks(base_url: str) -> None:
             "element => element.getBoundingClientRect().top"
         )
         check(first_result_top < 900, f"搜索结果未出现在首屏: top={first_result_top}")
+        check(page.locator("#search-trigger").get_attribute("aria-expanded") == "true", "搜索打开后未同步 aria-expanded")
+        check("找到" in page.locator("#search-status").inner_text(), "搜索结果数量未提供给读屏状态")
+        page.locator("#search-results .search-result-title").last.focus()
+        page.keyboard.press("Tab")
+        check(page.evaluate("document.activeElement.id") == "search-input", "搜索焦点未循环回输入框")
+        page.keyboard.press("Shift+Tab")
+        check(
+            page.evaluate("document.querySelector('#search-result-wrapper').contains(document.activeElement)"),
+            "搜索反向 Tab 未约束在搜索区域内",
+        )
+        search_input.focus()
         search_items = page.evaluate(
             "fetch(document.body.getAttribute('data-search-url') || '/assets/js/data/search.json')"
             ".then(response => response.json())"
@@ -251,23 +321,66 @@ def run_browser_checks(base_url: str) -> None:
         print(f"[浏览器] 桌面搜索、摘要清理、关键词高亮及 {len(search_items)} 篇标题检索通过")
         search_input.press("Escape")
         check(page.locator("#search-result-wrapper").is_hidden(), "Escape 未关闭搜索面板")
+        check(page.locator("#search-trigger").get_attribute("aria-expanded") == "false", "搜索关闭后未复位 aria-expanded")
+        check(page.evaluate("document.activeElement.id") == "search-input", "搜索关闭后未恢复输入框焦点")
 
         page.locator(".mode-toggle").click()
         check(page.locator("html").get_attribute("data-mode") == "dark", "未切换到暗色模式")
+        check(page.locator(".mode-toggle").get_attribute("aria-pressed") == "true", "主题按钮未同步 aria-pressed")
+        check(page.locator(".mode-toggle").get_attribute("aria-label") == "切换到浅色模式", "主题按钮未更新可访问名称")
         page.reload(wait_until="domcontentloaded")
         page.wait_for_timeout(250)
         check(page.locator("html").get_attribute("data-mode") == "dark", "暗色模式刷新后未保留")
-        print("[浏览器] 深浅色切换及持久化通过")
+        check_text_contrast(page, [("body", "body"), (".site-subtitle", "#sidebar"), (".footer", "body")])
+        page.emulate_media(reduced_motion="reduce")
+        check(page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "auto", "减少动画偏好未关闭平滑滚动")
+        check(page.evaluate("getComputedStyle(document.querySelector('#back-to-top')).animationName") == "none", "减少动画偏好未关闭 CSS 动画")
+        page.emulate_media(reduced_motion="no-preference")
+        print("[浏览器] 深浅色状态、暗色对比度及减少动画偏好通过")
 
+        def duplicate_post_image(route):
+            from bs4 import BeautifulSoup
+
+            response = route.fetch()
+            soup = BeautifulSoup(response.text(), "html.parser")
+            original = soup.select_one(".post-content img")
+            if original is not None:
+                clone = BeautifulSoup(str(original), "html.parser").find("img")
+                clone["alt"] = "键盘切换测试图"
+                original.insert_after(clone)
+            route.fulfill(response=response, body=str(soup))
+
+        # 当前文章均只有一张题图；仅在测试响应中注入第二张，覆盖多图键盘切换分支。
+        page.route("**/posts/赤壁赋/", duplicate_post_image)
         page.goto(f"{base_url}/posts/赤壁赋/", wait_until="domcontentloaded", timeout=45_000)
         image = page.locator(".post-content img").first
         image.wait_for(state="visible")
-        image.click()
-        check(page.locator("#lightbox").is_visible(), "点击图片未打开灯箱")
+        check(image.get_attribute("role") == "button", "正文图片缺少键盘按钮语义")
+        check(image.get_attribute("tabindex") == "0", "正文图片不可通过 Tab 聚焦")
+        image.focus()
+        page.keyboard.press("Enter")
+        check(page.locator("#lightbox").is_visible(), "Enter 未打开图片灯箱")
         check("myCDN" in page.locator("#lightbox-img").get_attribute("src"), "灯箱未使用原图地址")
+        check(page.evaluate("document.activeElement.classList.contains('lightbox-close')"), "灯箱打开后焦点未进入弹层")
+        check(page.locator(".lightbox-prev").is_visible(), "多图灯箱未显示上一张按钮")
+        page.keyboard.press("ArrowRight")
+        check(page.locator("#lightbox-img").get_attribute("alt") == "键盘切换测试图", "右方向键未切换到下一张图片")
+        check("第 2 张" in page.locator("#lightbox-status").inner_text(), "多图切换未更新读屏状态")
+        page.keyboard.press("ArrowLeft")
+        check(page.locator("#lightbox-img").get_attribute("alt") != "键盘切换测试图", "左方向键未返回上一张图片")
+        page.locator(".lightbox-next").focus()
+        page.keyboard.press("Tab")
+        check(page.evaluate("document.activeElement.classList.contains('lightbox-close')"), "灯箱焦点未从末项循环到首项")
+        page.keyboard.press("Shift+Tab")
+        check(page.evaluate("document.activeElement.classList.contains('lightbox-next')"), "灯箱反向焦点未循环到末项")
         page.keyboard.press("Escape")
         check(page.locator("#lightbox").is_hidden(), "Escape 未关闭灯箱")
-        print("[浏览器] 正文原图灯箱通过")
+        check(page.evaluate("document.activeElement === document.querySelector('.post-content img')"), "灯箱关闭后未恢复图片焦点")
+        page.keyboard.press("Space")
+        check(page.locator("#lightbox").is_visible(), "Space 未打开图片灯箱")
+        page.locator(".lightbox-close").click()
+        check(page.locator("#lightbox").is_hidden(), "关闭按钮未关闭灯箱")
+        print("[浏览器] 原图灯箱键盘打开、方向键切换、焦点约束、Escape 与焦点恢复通过")
         desktop.close()
 
         mobile = browser.new_context(
@@ -280,10 +393,29 @@ def run_browser_checks(base_url: str) -> None:
         button = phone.locator("#sidebar-trigger")
         check(button.is_visible(), "手机端菜单按钮不可见")
         check(button.locator("svg").count() == 1, "手机端菜单按钮缺少图标")
+        check(phone.locator("#sidebar").evaluate("element => element.inert"), "关闭的移动侧栏仍可被键盘访问")
         button.click()
         phone.wait_for_timeout(350)
         check("sidebar-open" in (phone.locator("body").get_attribute("class") or ""), "菜单未展开")
         check(phone.locator("#mask").is_visible(), "菜单展开后遮罩不可见")
+        check(button.get_attribute("aria-expanded") == "true", "菜单展开后未同步 aria-expanded")
+        check(phone.locator("#sidebar").get_attribute("aria-modal") == "true", "移动菜单缺少模态语义")
+        check(phone.locator("#sidebar").evaluate("element => element.contains(document.activeElement)"), "菜单打开后焦点未进入侧栏")
+        first_item = phone.locator("#sidebar a[href], #sidebar button").first
+        last_item = phone.locator("#sidebar a[href], #sidebar button").last
+        last_item.focus()
+        phone.keyboard.press("Tab")
+        check(first_item.evaluate("element => document.activeElement === element"), "移动菜单焦点未循环到首项")
+        phone.keyboard.press("Shift+Tab")
+        check(last_item.evaluate("element => document.activeElement === element"), "移动菜单反向焦点未循环到末项")
+        phone.keyboard.press("Escape")
+        check("sidebar-open" not in (phone.locator("body").get_attribute("class") or ""), "Escape 未关闭移动菜单")
+        check(button.get_attribute("aria-expanded") == "false", "菜单关闭后未复位 aria-expanded")
+        check(phone.locator("#sidebar").evaluate("element => element.inert"), "关闭后移动侧栏未恢复 inert")
+        check(button.evaluate("element => document.activeElement === element"), "菜单关闭后未恢复按钮焦点")
+
+        button.click()
+        phone.wait_for_timeout(350)
         phone.mouse.click(370, 400)
         phone.wait_for_timeout(350)
         check("sidebar-open" not in (phone.locator("body").get_attribute("class") or ""), "遮罩未关闭菜单")
@@ -295,7 +427,7 @@ def run_browser_checks(base_url: str) -> None:
         check("sidebar-open" not in (phone.locator("body").get_attribute("class") or ""), "导航后菜单未关闭")
         widths = phone.evaluate("[innerWidth, document.documentElement.scrollWidth]")
         check(widths[1] <= widths[0] + 1, f"手机端横向溢出: innerWidth={widths[0]}, scrollWidth={widths[1]}")
-        print("[浏览器] 手机菜单、遮罩、导航和横向溢出检查通过")
+        print("[浏览器] 手机菜单语义、焦点循环、Escape、遮罩、导航和横向溢出通过")
         mobile.close()
         browser.close()
 

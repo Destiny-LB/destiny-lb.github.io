@@ -1,11 +1,12 @@
-<div id="search-result-wrapper" class="search-panel" hidden>
+<div id="search-result-wrapper" class="search-panel" role="region" aria-label="站内搜索结果" hidden>
   <div class="search-panel-inner">
+    <p id="search-status" class="sr-only" role="status" aria-live="polite"></p>
     <div id="search-hints" class="search-hints">
       <div class="panel-heading">热门标签</div>
       <div class="tag-list">
         {% include trending-tags.html %}
       </div>
     </div>
-    <div id="search-results" class="search-results"></div>
+    <div id="search-results" class="search-results" aria-label="搜索结果列表"></div>
   </div>
 </div>

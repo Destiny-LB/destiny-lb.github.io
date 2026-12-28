@@ -1,6 +1,6 @@
 <header id="topbar" class="topbar">
   <div class="topbar-inner">
-    <button id="sidebar-trigger" class="icon-btn sidebar-trigger" type="button" aria-label="打开导航菜单">
+    <button id="sidebar-trigger" class="icon-btn sidebar-trigger" type="button" aria-label="打开导航菜单" aria-controls="sidebar" aria-expanded="false">
       {% include icon.html name="bars-staggered" %}
     </button>
 
@@ -15,14 +15,14 @@
 
     <div id="topbar-title" class="topbar-title">{{ include.label }}</div>
 
-    <button id="search-trigger" class="icon-btn search-trigger" type="button" aria-label="搜索">
+    <button id="search-trigger" class="icon-btn search-trigger" type="button" aria-label="打开搜索" aria-controls="search-result-wrapper" aria-expanded="false">
       {% include icon.html name="magnifying-glass" %}
     </button>
 
-    <div id="search-wrapper" class="search-wrapper">
+    <div id="search-wrapper" class="search-wrapper" role="search" aria-label="站内搜索">
       {% include icon.html name="magnifying-glass" %}
-      <input id="search-input" class="search-input" type="search" autocomplete="off" placeholder="搜索..." aria-label="搜索">
+      <input id="search-input" class="search-input" type="search" autocomplete="off" placeholder="搜索..." aria-label="搜索文章" aria-controls="search-results">
     </div>
-    <button id="search-cancel" class="search-cancel" type="button">取消</button>
+    <button id="search-cancel" class="search-cancel" type="button" aria-label="关闭搜索">取消</button>
   </div>
 </header>

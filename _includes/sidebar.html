@@ -1,4 +1,4 @@
-<aside id="sidebar" class="sidebar">
+<aside id="sidebar" class="sidebar" aria-label="站点导航">
   <div class="profile">
     <a class="avatar" href="{{ '/' | relative_url }}">
       <img src="{% include img-url.html src=site.avatar %}" alt="avatar" onerror="this.style.display='none'">
@@ -33,7 +33,7 @@
   </nav>
 
   <div class="sidebar-bottom">
-    <button class="mode-toggle" type="button" aria-label="切换深浅色模式">
+    <button class="mode-toggle" type="button" aria-label="切换到深色模式" aria-pressed="false">
       {% include icon.html name="circle-half-stroke" %}
     </button>
     <span class="icon-border"></span>

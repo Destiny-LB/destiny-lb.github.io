@@ -34,12 +34,13 @@
   {%- assign page_crumb = site.data.tabs.home | default: '首页' -%}
 {%- endif -%}
 <body data-search-url="{{ '/assets/js/data/search.json' | relative_url }}">
+  <a id="skip-link" class="skip-link" href="#main">跳到正文</a>
   {% include sidebar.html %}
 
   <div class="content-area">
     {% include topbar.html label=page_label crumb=page_crumb %}
 
-    <main id="main" class="main">
+    <main id="main" class="main" tabindex="-1">
       <div class="main-inner">
         <div id="core" class="core">
           {{ content }}
