@@ -322,43 +322,4 @@
     }
   }
 
-  /* ---------- 8. PWA：注册与更新提示 ---------- */
-  var swUrl = body.getAttribute('data-sw-url');
-  if (swUrl && 'serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register(swUrl).then(function (reg) {
-        var notify = $('#notification');
-        var updateBtn = $('#notification-update');
-
-        var showPrompt = function (worker) {
-          if (!notify || !updateBtn) return;
-          notify.hidden = false;
-          var closeBtn = notify.querySelector('.toast-close');
-          if (closeBtn) closeBtn.onclick = function () { notify.hidden = true; };
-          updateBtn.onclick = function () {
-            worker.postMessage('SKIP_WAITING');
-          };
-        };
-
-        if (reg.waiting) showPrompt(reg.waiting);
-
-        reg.addEventListener('updatefound', function () {
-          var newWorker = reg.installing;
-          if (!newWorker) return;
-          newWorker.addEventListener('statechange', function () {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              showPrompt(newWorker);
-            }
-          });
-        });
-
-        var refreshing = false;
-        navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
-      }).catch(function () {});
-    });
-  }
 })();

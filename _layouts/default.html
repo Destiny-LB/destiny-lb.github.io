@@ -33,7 +33,7 @@
   {%- assign page_label = site.title -%}
   {%- assign page_crumb = site.data.tabs.home | default: '首页' -%}
 {%- endif -%}
-<body data-search-url="{{ '/assets/js/data/search.json' | relative_url }}"{% if site.pwa.enabled %} data-sw-url="{{ '/sw.js' | relative_url }}"{% endif %}>
+<body data-search-url="{{ '/assets/js/data/search.json' | relative_url }}">
   {% include sidebar.html %}
 
   <div class="content-area">
@@ -59,7 +59,6 @@
     {% include icon.html name="angle-up" %}
   </button>
 
-  {% include notification.html %}
   {% include lightbox.html %}
 
   <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>

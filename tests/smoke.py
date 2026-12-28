@@ -80,6 +80,11 @@ def run_static_checks(site_dir: Path) -> None:
     from bs4 import BeautifulSoup
 
     check(site_dir.is_dir(), f"构建目录不存在: {site_dir}")
+    check(not (site_dir / "sw.js").exists(), "仍存在 Service Worker 文件")
+    check(
+        not (site_dir / "assets/img/favicons/site.webmanifest").exists(),
+        "仍存在 PWA manifest",
+    )
 
     required_pages = [
         "index.html",
@@ -95,6 +100,9 @@ def run_static_checks(site_dir: Path) -> None:
         check(path.is_file(), f"缺少关键页面: {relative}")
         html = path.read_text(encoding="utf-8")
         check("{{" not in html and "{%" not in html, f"页面存在未渲染 Liquid: {relative}")
+        check("serviceWorker.register" not in html, f"页面仍注册 Service Worker: {relative}")
+        check('rel="manifest"' not in html, f"页面仍引用 PWA manifest: {relative}")
+        check("data-sw-url" not in html, f"页面仍包含 Service Worker 配置: {relative}")
         soup = BeautifulSoup(html, "html.parser")
         check(soup.html is not None and soup.body is not None, f"页面结构不完整: {relative}")
         for control_id in ("sidebar-trigger", "search-trigger", "back-to-top"):
@@ -186,7 +194,6 @@ def run_browser_checks(base_url: str) -> None:
 
         desktop = browser.new_context(
             viewport={"width": 1440, "height": 900},
-            service_workers="block",
         )
         page = desktop.new_page()
         page.goto(f"{base_url}/", wait_until="domcontentloaded", timeout=45_000)
@@ -207,6 +214,13 @@ def run_browser_checks(base_url: str) -> None:
                 f"浅色背景不是白色/中性灰: {item['selector']}={channels}",
             )
         print("[浏览器] 浅色白色与中性灰背景通过")
+        page.wait_for_function(
+            "navigator.serviceWorker.getRegistrations().then(registrations => registrations.length === 0)"
+        )
+        page.wait_for_function(
+            "caches.keys().then(keys => !keys.some(key => key.startsWith('destinylb-')))"
+        )
+        print("[浏览器] 无 Service Worker 注册与旧离线缓存")
 
         search_input = page.locator("#search-input")
         search_input.fill("苏轼")
@@ -260,7 +274,6 @@ def run_browser_checks(base_url: str) -> None:
             viewport={"width": 390, "height": 844},
             is_mobile=True,
             has_touch=True,
-            service_workers="block",
         )
         phone = mobile.new_page()
         phone.goto(f"{base_url}/", wait_until="domcontentloaded", timeout=45_000)

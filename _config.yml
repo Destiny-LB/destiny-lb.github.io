@@ -41,9 +41,6 @@ comments:
     appId: TeCMdOJFS7YKEF0XfOym3FiV-gzGzoHsz
     appKey: 07q2Dp2LUxzQGw98hXld0F4W
 
-pwa:
-  enabled: true
-
 paginate: 10
 paginate_path: /page:num
 
