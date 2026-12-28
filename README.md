@@ -53,3 +53,5 @@ python tests/smoke.py --base-url http://127.0.0.1:4173 --site-dir _site
 
 - 内联 SVG 图标路径来自 Font Awesome Free 6.2.1（CC BY 4.0）。
 - Lato、Source Sans Pro 字体采用 SIL Open Font License 1.1。
+
+<!-- 临时 PR 发布门禁验收，不合并。 -->
