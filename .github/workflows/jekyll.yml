@@ -57,6 +57,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Check content and publishing rules
+        run: |
+          python3 tests/content_checks.py --source-dir .
+          python3 -m unittest discover -s tests -p "test_*.py" -v
+
       - name: Build with Jekyll
         # Outputs to the './_site' directory by default
         run: bundle exec jekyll build --strict_front_matter --baseurl "${{ steps.pages.outputs.base_path }}"
