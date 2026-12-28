@@ -351,8 +351,9 @@ def run_browser_checks(base_url: str) -> None:
             route.fulfill(response=response, body=str(soup))
 
         # 当前文章均只有一张题图；仅在测试响应中注入第二张，覆盖多图键盘切换分支。
-        page.route("**/posts/赤壁赋/", duplicate_post_image)
+        page.route("**/posts/*/", duplicate_post_image)
         page.goto(f"{base_url}/posts/赤壁赋/", wait_until="domcontentloaded", timeout=45_000)
+        check(page.locator(".post-content img").count() == 2, "多图测试夹具未注入")
         image = page.locator(".post-content img").first
         image.wait_for(state="visible")
         check(image.get_attribute("role") == "button", "正文图片缺少键盘按钮语义")
