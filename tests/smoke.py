@@ -192,6 +192,21 @@ def run_browser_checks(base_url: str) -> None:
         page.goto(f"{base_url}/", wait_until="domcontentloaded", timeout=45_000)
         page.wait_for_selector("#post-list")
         check(page.locator("article.post-preview").count() > 0, "浏览器首页没有文章")
+        light_colors = page.evaluate(
+            """['body', '#sidebar', '.search-wrapper'].map(selector => {
+              const value = getComputedStyle(document.querySelector(selector)).backgroundColor;
+              return {selector, channels: (value.match(/[\\d.]+/g) || []).slice(0, 3).map(Number)};
+            })"""
+        )
+        body_color = next(item["channels"] for item in light_colors if item["selector"] == "body")
+        check(body_color == [255, 255, 255], f"浅色正文背景不是纯白: {body_color}")
+        for item in light_colors:
+            channels = item["channels"]
+            check(
+                len(channels) == 3 and len(set(channels)) == 1,
+                f"浅色背景不是白色/中性灰: {item['selector']}={channels}",
+            )
+        print("[浏览器] 浅色白色与中性灰背景通过")
 
         search_input = page.locator("#search-input")
         search_input.fill("苏轼")

@@ -29,8 +29,8 @@
   --link-underline-color: rgba(42, 64, 142, 0.25);
   --link-hover: #c2542d;
 
-  --sidebar-bg: #f6f5f2;
-  --sidebar-muted-color: #9a988f;
+  --sidebar-bg: #f7f7f7;
+  --sidebar-muted-color: #969696;
   --sidebar-active-color: #2a408e;
   --nav-item-color: #64656e;
   --nav-hover-bg: rgba(0, 0, 0, 0.04);
@@ -42,34 +42,34 @@
   --topbar-bg: rgba(255, 255, 255, 0.84);
   --topbar-border: rgba(0, 0, 0, 0.06);
   --topbar-shadow: 0 4px 20px -12px rgba(20, 20, 40, 0.12);
-  --search-wrapper-bg: rgba(244, 243, 240, 0.9);
+  --search-wrapper-bg: rgba(244, 244, 244, 0.9);
   --search-wrapper-border-color: transparent;
 
   --card-bg: #ffffff;
-  --card-border-color: #ecebe7;
+  --card-border-color: #ececec;
   --card-border-hover: rgba(42, 64, 142, 0.22);
   --card-shadow: 0 1px 2px rgba(20, 20, 40, 0.03);
   --card-hover-shadow: 0 12px 28px -14px rgba(42, 64, 142, 0.16);
   --card-box-shadow: rgba(234, 234, 234, 0.6);
-  --card-hovor-bg: #faf9f7;
+  --card-hovor-bg: #fafafa;
   --label-color: #4d4f58;
-  --category-row-bg: #faf9f7;
+  --category-row-bg: #fafafa;
 
   --tag-bg: rgba(0, 0, 0, 0.04);
   --tag-border: transparent;
   --tag-hover: rgba(42, 64, 142, 0.09);
-  --panel-tag-bg: #f6f5f2;
+  --panel-tag-bg: #f7f7f7;
   --panel-tag-border: transparent;
 
   --pin-bg: rgba(194, 84, 45, 0.09);
   --pin-color: #c2542d;
   --button-bg: #ffffff;
-  --btn-border-color: #e8e7e3;
+  --btn-border-color: #e8e8e8;
   --btn-color: #5d5e66;
-  --inline-code-bg: #f5f4f1;
-  --highlight-bg: #f8f7f5;
+  --inline-code-bg: #f5f5f5;
+  --highlight-bg: #f8f8f8;
   --highlight-text: #2f2f2f;
-  --blockquote-bg: #faf9f7;
+  --blockquote-bg: #fafafa;
   --blockquote-border-color: rgba(42, 64, 142, 0.25);
   --mask-bg: rgba(24, 25, 30, 0.32);
   --scrollbar-thumb: rgba(0, 0, 0, 0.14);
