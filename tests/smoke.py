@@ -126,19 +126,31 @@ def run_static_checks(site_dir: Path) -> None:
 
     post_pages = sorted((site_dir / "posts").glob("*/index.html"))
     check(post_pages, "未找到文章详情页")
+    check(
+        len(search_data) == len(post_pages),
+        f"搜索索引文章数不一致: 索引 {len(search_data)} 条，文章 {len(post_pages)} 篇",
+    )
     cdn_images: set[str] = set()
     for path in post_pages:
         soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
         title = soup.select_one("article.post h1.page-title")
         check(title is not None and title.get_text(strip=True), f"文章标题为空: {path.parent.name}")
-        for card in soup.select("article.related-card"):
+        related_cards = soup.select("article.related-card")
+        check(related_cards, f"文章缺少相关文章: {path.parent.name}")
+        for card in related_cards:
             related_title = card.select_one(".card-title")
             related_link = card.select_one("a.card-link[href]")
+            related_excerpt = card.select_one(".card-text")
             check(
                 related_title is not None and related_title.get_text(strip=True),
                 f"相关文章存在空标题: {path.parent.name}",
             )
             check(related_link is not None, f"相关文章存在空链接: {path.parent.name}")
+            check(related_excerpt is not None, f"相关文章缺少摘要: {path.parent.name}")
+            check(
+                not markdown_image.search(related_excerpt.get_text()),
+                f"相关文章摘要泄露 Markdown 图片语法: {path.parent.name}",
+            )
         for image in soup.select(".post-content img[src]"):
             src = image["src"]
             if "cdn.jsdelivr.net/gh/Destiny-LB/myCDN" in src:
