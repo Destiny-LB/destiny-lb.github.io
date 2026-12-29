@@ -187,11 +187,8 @@ def run_static_checks(site_dir: Path) -> None:
         check(item.find("svg") is not None and item.find("path") is not None, "关于页存在未渲染的社交图标")
     about_xiaohongshu = about.find("a", href=re.compile(r"^https://www\.xiaohongshu\.com/"))
     check(about_xiaohongshu is not None, "关于页缺少小红书链接")
-    about_xiaohongshu_icon = about_xiaohongshu.find_parent("li").find("svg")
-    check(
-        about_xiaohongshu_icon.find("path").get("d", "").startswith("M22.405 9.879"),
-        "关于页小红书图标不正确",
-    )
+    about_xiaohongshu_icon = about.select_one('.social-links svg path[d^="M22.405 9.879"]')
+    check(about_xiaohongshu_icon is not None, "关于页小红书图标不正确")
 
     xiaohongshu_link = home.find("a", href=re.compile(r"^https://www\.xiaohongshu\.com/"))
     check(xiaohongshu_link is not None, "侧栏缺少小红书链接")
