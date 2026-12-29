@@ -179,6 +179,16 @@ def run_static_checks(site_dir: Path) -> None:
             "首页摘要泄露 Markdown 语法",
         )
 
+    xiaohongshu_link = home.find("a", href=re.compile(r"^https://www\.xiaohongshu\.com/"))
+    check(xiaohongshu_link is not None, "侧栏缺少小红书链接")
+    xiaohongshu_svg = xiaohongshu_link.find("svg")
+    check(xiaohongshu_svg is not None, "小红书链接缺少 SVG 图标")
+    check(
+        (xiaohongshu_svg.get("viewBox") or xiaohongshu_svg.get("viewbox")) == "0 0 24 24",
+        "小红书图标未使用专用 24×24 矢量标识",
+    )
+    check(xiaohongshu_svg.find("path").get("d", "").startswith("M22.405 9.879"), "小红书图标路径不正确")
+
     search_path = site_dir / "assets/js/data/search.json"
     check(search_path.is_file(), "缺少搜索索引 search.json")
     search_data = json.loads(search_path.read_text(encoding="utf-8"))

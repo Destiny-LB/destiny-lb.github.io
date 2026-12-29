@@ -7,8 +7,8 @@
   icon: tiktok
   url: https://v.douyin.com/AvmNk7J
 
-- name: xiaohongshu
-  icon: redhat
+- name: 小红书
+  icon: xiaohongshu
   url: https://www.xiaohongshu.com/user/profile/6306d9d900000000120010e0
 
 - name: github

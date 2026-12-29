@@ -83,5 +83,5 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ## 第三方资源声明
 
-- 内联 SVG 图标路径来自 Font Awesome Free 6.2.1（CC BY 4.0）。
+- 内联 SVG 图标主要路径来自 Font Awesome Free 6.2.1（CC BY 4.0）；小红书图标来自 Simple Icons，品牌标识权利归原权利人所有。
 - Lato、Source Sans Pro 字体采用 SIL Open Font License 1.1。
