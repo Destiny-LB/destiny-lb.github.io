@@ -18,7 +18,7 @@ order: 5
       <a href="https://v.douyin.com/AvmNk7J" target="_blank" rel="noopener">https://www.douyin.com/destiny-lb</a>
     </li>
     <li>
-      {% include icon.html name="redhat" %}
+      {% include icon.html name="xiaohongshu" %}
       <a href="https://www.xiaohongshu.com/user/profile/6306d9d900000000120010e0" target="_blank" rel="noopener">https://www.xiaohongshu.com/destiny-lb</a>
     </li>
     <li>

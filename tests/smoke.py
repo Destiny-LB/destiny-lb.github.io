@@ -180,6 +180,18 @@ def run_static_checks(site_dir: Path) -> None:
             "首页摘要泄露 Markdown 语法",
         )
 
+    about = BeautifulSoup((site_dir / "about/index.html").read_text(encoding="utf-8"), "html.parser")
+    social_items = about.select(".social-links li")
+    check(len(social_items) == 4, "关于页社交入口数量异常")
+    for item in social_items:
+        check(item.find("svg") is not None and item.find("path") is not None, "关于页存在未渲染的社交图标")
+    about_xiaohongshu = about.find("a", href=re.compile(r"^https://www\.xiaohongshu\.com/"))
+    check(about_xiaohongshu is not None, "关于页缺少小红书链接")
+    check(
+        about_xiaohongshu.find_previous_sibling("svg").find("path").get("d", "").startswith("M22.405 9.879"),
+        "关于页小红书图标不正确",
+    )
+
     xiaohongshu_link = home.find("a", href=re.compile(r"^https://www\.xiaohongshu\.com/"))
     check(xiaohongshu_link is not None, "侧栏缺少小红书链接")
     xiaohongshu_svg = xiaohongshu_link.find("svg")

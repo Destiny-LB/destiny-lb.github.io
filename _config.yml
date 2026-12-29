@@ -21,8 +21,6 @@ social:
   links:
     - https://github.com/Destiny-LB
 
-google_site_verification:
-
 # 统计
 google_analytics:
   id: G-4C8RZ8GVEZ
@@ -82,8 +80,6 @@ exclude:
   - "*.gem"
   - "*.gemspec"
   - tools
-  - node_modules
-  - package*.json
   - vendor
   - .bundle
   - .jekyll-cache

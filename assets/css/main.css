@@ -4,7 +4,6 @@
 @font-face { font-family: "Source Sans Pro"; src: url("{{ '/assets/fonts/source-sans-pro-latin-400.woff2' | relative_url }}") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Source Sans Pro"; src: url("{{ '/assets/fonts/source-sans-pro-latin-600.woff2' | relative_url }}") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Source Sans Pro"; src: url("{{ '/assets/fonts/source-sans-pro-latin-700.woff2' | relative_url }}") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Source Sans Pro"; src: url("{{ '/assets/fonts/source-sans-pro-latin-900.woff2' | relative_url }}") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
 
 :root {
   --sidebar-width: 260px;
@@ -18,7 +17,6 @@
 
   --accent-rgb: 42, 64, 142;
   --accent-warm: #c2542d;
-  --accent-warm-rgb: 194, 84, 45;
 
   --main-bg: #ffffff;
   --main-border-color: #efefef;
@@ -35,7 +33,6 @@
   --nav-item-color: #64656e;
   --nav-hover-bg: rgba(0, 0, 0, 0.04);
   --nav-active-bg: rgba(42, 64, 142, 0.085);
-  --nav-cursor-color: #2a408e;
   --sidebar-btn-bg: #ffffff;
 
   --topbar-text-color: #4a4b54;
@@ -50,8 +47,7 @@
   --card-border-hover: rgba(42, 64, 142, 0.22);
   --card-shadow: 0 1px 2px rgba(20, 20, 40, 0.03);
   --card-hover-shadow: 0 12px 28px -14px rgba(42, 64, 142, 0.16);
-  --card-box-shadow: rgba(234, 234, 234, 0.6);
-  --card-hovor-bg: #fafafa;
+  --card-hover-bg: #fafafa;
   --label-color: #4d4f58;
   --category-row-bg: #fafafa;
 
@@ -78,7 +74,6 @@
 html[data-mode="dark"] {
   --accent-rgb: 138, 180, 248;
   --accent-warm: #e07b54;
-  --accent-warm-rgb: 224, 123, 84;
 
   --main-bg: #1b1b1e;
   --main-border-color: #2a2b2f;
@@ -95,7 +90,6 @@ html[data-mode="dark"] {
   --nav-item-color: #a5a6ae;
   --nav-hover-bg: rgba(255, 255, 255, 0.04);
   --nav-active-bg: rgba(138, 180, 248, 0.13);
-  --nav-cursor-color: #8ab4f8;
   --sidebar-btn-bg: rgba(255, 255, 255, 0.06);
 
   --topbar-text-color: #d6d7dc;
@@ -110,8 +104,7 @@ html[data-mode="dark"] {
   --card-border-hover: rgba(138, 180, 248, 0.3);
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   --card-hover-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.5);
-  --card-box-shadow: rgba(0, 0, 0, 0.3);
-  --card-hovor-bg: #27272d;
+  --card-hover-bg: #27272d;
   --label-color: #b4b6be;
   --category-row-bg: #222227;
 
@@ -543,14 +536,13 @@ a.share-icon:hover { transform: translateY(-1px); }
 
 .post-navigation { display: flex; justify-content: space-between; gap: 1rem; margin: 1.75rem 0 1.5rem; }
 .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.65rem 1.25rem; border: 1px solid var(--btn-border-color); border-radius: 0.65rem; background: var(--button-bg); color: var(--btn-color); font-size: 0.95rem; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
-.btn:hover { background: var(--card-hovor-bg); border-color: var(--card-border-hover); color: var(--heading-color); }
+.btn:hover { background: var(--card-hover-bg); border-color: var(--card-border-hover); color: var(--heading-color); }
 .btn.disabled { opacity: 0.45; pointer-events: none; }
 .btn p { margin: 0; font-size: 0.95rem; font-weight: 500; color: var(--heading-color); transition: color 0.2s ease; }
 .post-navigation .btn { flex: 1 1 0; max-width: 48%; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.8rem 1.25rem; }
 .post-navigation a.btn:hover p { color: var(--link-color); }
 .post-navigation .btn:last-child { align-items: flex-end; text-align: right; }
 .post-navigation .btn[data-prompt]::before { content: attr(data-prompt); font-size: 0.78rem; color: var(--text-muted-color); }
-.btn-primary { background: var(--link-color); color: #ffffff; border-color: var(--link-color); }
 
 .comments { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--main-border-color); }
 #vcomments { margin-top: 1rem; }
