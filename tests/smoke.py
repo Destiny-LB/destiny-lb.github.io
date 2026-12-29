@@ -163,6 +163,7 @@ def run_static_checks(site_dir: Path) -> None:
         )
 
     home = BeautifulSoup((site_dir / "index.html").read_text(encoding="utf-8"), "html.parser")
+    check(home.select_one('#sidebar a.nav-link[href="/tags/"]') is None, "侧栏仍显示不需要的标签入口")
     previews = home.select("article.post-preview")
     check(previews, "首页没有文章卡片")
     markdown_image = re.compile(r"!\[[^\]]*\]\(")

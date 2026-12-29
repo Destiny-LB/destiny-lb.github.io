@@ -16,6 +16,7 @@
         </a>
       </li>
       {%- for tab in site.tabs -%}
+      {%- unless tab.nav == false -%}
       {%- assign _slug = tab.slug | default: tab.name | split: '.' | first -%}
       {%- assign _active = false -%}
       {%- if page.url == tab.url -%}{%- assign _active = true -%}
@@ -28,6 +29,7 @@
           <span>{{ site.data.tabs[_slug] | default: tab.title | default: _slug }}</span>
         </a>
       </li>
+      {%- endunless -%}
       {%- endfor -%}
     </ul>
   </nav>
